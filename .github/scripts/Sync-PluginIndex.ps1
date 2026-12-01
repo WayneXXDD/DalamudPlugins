@@ -15,7 +15,7 @@ $guildhest = @((Invoke-WebRequest -Uri $guildhestUrl).Content | ConvertFrom-Json
 $buffOff = @((Invoke-WebRequest -Uri $buffOffUrl).Content | ConvertFrom-Json)
 $timer = @((Invoke-WebRequest -Uri $timerUrl).Content | ConvertFrom-Json)
 $qolBar = @((Invoke-WebRequest -Uri $qolBarUrl).Content | ConvertFrom-Json)
-if ($qolBar.Count -ne 1 -or $qolBar[0].InternalName -cne 'QoLBar' -or [int]$qolBar[0].DalamudApiLevel -ne 15 -or [version]$qolBar[0].AssemblyVersion -lt [version]'2.3.3.10') { throw 'Expected the Wayne QoLBar compatibility build.' }
+if ($qolBar.Count -ne 1 -or $qolBar[0].InternalName -cne 'WayneQoLBar' -or [int]$qolBar[0].DalamudApiLevel -ne 15 -or [version]$qolBar[0].AssemblyVersion -lt [version]'2.3.3.11') { throw 'Expected the Wayne QoLBar compatibility build.' }
 if ($timer.Count -ne 1 -or $timer[0].InternalName -cne 'WayneComboTimer') { throw 'Expected Combo Timer.' }
 $bocchi = @((Invoke-WebRequest -Uri $bocchiUrl).Content | ConvertFrom-Json)
 if ($bocchi.Count -ne 1 -or $bocchi[0].InternalName -cne 'BOCCHI' -or [int]$bocchi[0].DalamudApiLevel -ne 15) { throw 'Expected the Wayne BOCCHI Global build.' }
@@ -40,7 +40,7 @@ $bmr = $bmrResponse | ConvertFrom-Json
 if ($bmr.InternalName -cne 'BossModReborn' -or $bmr.AssemblyVersion -ne $bmrVersion -or [int]$bmr.DalamudApiLevel -ne 15) { throw 'BossModReborn package identity, version, or API does not match.' }
 if ($bmr.DownloadLinkInstall -cne $bmrPackages[0].browser_download_url -or $bmr.DownloadLinkUpdate -cne $bmrPackages[0].browser_download_url) { throw 'BossModReborn download links do not match its verified release.' }
 $entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) | Sort-Object InternalName)
-if ($entries.Count -ne 10 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,GuildhestQueue,NativeChatTabs,Oracle,QoLBar,RaidBuffOff,WayneComboTimer,XIVComboExpandedest')) { throw 'Plugin index is incomplete or duplicated.' }
+if ($entries.Count -ne 10 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,GuildhestQueue,NativeChatTabs,Oracle,RaidBuffOff,WayneComboTimer,WayneQoLBar,XIVComboExpandedest')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -51,12 +51,12 @@ foreach ($entry in $entries) {
         'RaidBuffOff' { 'RaidBuffOff' }
         'WayneComboTimer' { 'ComboTimer' }
         'BOCCHI' { 'BOCCHI' }
-        'QoLBar' { 'QoLBar' }
+        'WayneQoLBar' { 'QoLBar' }
         default { 'Combo' }
     }
     $expected = "https://raw.githubusercontent.com/WayneXXDD/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','QoLBar')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -64,7 +64,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','QoLBar')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
