@@ -21,3 +21,5 @@ After a NativeChatTabs, GuildhestQueue, RaidBuffOff, or AutomaticHuntingGlobal m
 Increase numeric assembly versions when releasing plugin code changes so Dalamud can detect updates. The original internal names are retained for configuration compatibility.
 
 The legacy Combo pluginmaster.json URL has been removed.
+
+**QoL Bar** is the temporary Global 7.58 compatibility build maintained in [WayneXXDD/QoLBar](https://github.com/WayneXXDD/QoLBar), based on UnknownX7's plugin. It keeps the original internal name, settings, commands and UI. Version 2.3.3.10 fixes macro initialization and validates the 30-line macro instruction patches. When changing builds, keep existing plugin settings and load only one QoLBar version. A higher compatible version published in Dalamud's main repository can appear as an update; equal or lower versions require changing back manually. In-game verification is still required.
