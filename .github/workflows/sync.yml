@@ -32,6 +32,8 @@ jobs:
             if ($parseErrors) { throw ($parseErrors | Out-String) }
           }
       - name: Download and validate plugin index
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: pwsh
         run: |
           & ./.github/scripts/Sync-PluginIndex.ps1
