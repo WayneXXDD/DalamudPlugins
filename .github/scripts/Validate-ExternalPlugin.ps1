@@ -12,6 +12,7 @@ foreach ($key in @('DownloadLinkInstall','DownloadLinkUpdate','DownloadLinkTesti
     if ($Manifest.$key -cne $url) { throw "Unexpected AutomaticHunting $key." }
 }
 $headers = @{ 'Accept' = 'application/vnd.github+json'; 'User-Agent' = 'WayneXXDD-DalamudPlugins' }
+if (-not [string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { $headers.Authorization = "Bearer $env:GH_TOKEN" }
 $release = Invoke-RestMethod -Uri "https://api.github.com/repos/WayneXXDD/AutomaticHuntingGlobal/releases/tags/$tag" -Headers $headers
 if ($release.draft -or $release.prerelease -or $release.tag_name -cne $tag) { throw 'Expected a published stable upstream release.' }
 $assets = @($release.assets | Where-Object { $_.name -ceq 'AutomaticHunting.zip' })
