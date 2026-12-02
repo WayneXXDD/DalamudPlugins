@@ -1,14 +1,19 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'Stop'
-$comboUrl = 'https://raw.githubusercontent.com/WayneXXDD/Combo/plugin-repo/build-manifest.json'
-$nativeUrl = 'https://raw.githubusercontent.com/WayneXXDD/NativeChatTabs/plugin-repo/build-manifest.json'
-$guildhestUrl = 'https://raw.githubusercontent.com/WayneXXDD/GuildhestQueue/plugin-repo/build-manifest.json'
-$buffOffUrl = 'https://raw.githubusercontent.com/WayneXXDD/RaidBuffOff/plugin-repo/build-manifest.json'
-$bocchiUrl = 'https://raw.githubusercontent.com/WayneXXDD/BOCCHI/plugin-repo/build-manifest.json'
-$timerUrl = 'https://raw.githubusercontent.com/WayneXXDD/ComboTimer/plugin-repo/build-manifest.json'
-$qolBarUrl = 'https://raw.githubusercontent.com/WayneXXDD/QoLBar/plugin-repo/build-manifest.json'
-$huntingUrl = 'https://raw.githubusercontent.com/WayneXXDD/AutomaticHuntingGlobal/main/AutomaticHunting.json'
+$owner = $env:GITHUB_REPOSITORY_OWNER
+if ([string]::IsNullOrWhiteSpace($owner)) { throw 'Missing repository owner.' }
+$portraitUrl = "https://raw.githubusercontent.com/$owner/XIVPlugins/plugin-repo/build-manifest.json"
+$portrait = @((Invoke-WebRequest -Uri $portraitUrl).Content | ConvertFrom-Json)
+if ($portrait.Count -ne 1 -or $portrait[0].InternalName -cne 'PortraitFixer' -or [int]$portrait[0].DalamudApiLevel -ne 15 -or [version]$portrait[0].AssemblyVersion -lt [version]'1.0.1.8') { throw 'Expected the PortraitFixer compatibility build.' }
+$comboUrl = "https://raw.githubusercontent.com/$owner/Combo/plugin-repo/build-manifest.json"
+$nativeUrl = "https://raw.githubusercontent.com/$owner/NativeChatTabs/plugin-repo/build-manifest.json"
+$guildhestUrl = "https://raw.githubusercontent.com/$owner/GuildhestQueue/plugin-repo/build-manifest.json"
+$buffOffUrl = "https://raw.githubusercontent.com/$owner/RaidBuffOff/plugin-repo/build-manifest.json"
+$bocchiUrl = "https://raw.githubusercontent.com/$owner/BOCCHI/plugin-repo/build-manifest.json"
+$timerUrl = "https://raw.githubusercontent.com/$owner/ComboTimer/plugin-repo/build-manifest.json"
+$qolBarUrl = "https://raw.githubusercontent.com/$owner/QoLBar/plugin-repo/build-manifest.json"
+$huntingUrl = "https://raw.githubusercontent.com/$owner/AutomaticHuntingGlobal/main/AutomaticHunting.json"
 $combo = @((Invoke-WebRequest -Uri $comboUrl).Content | ConvertFrom-Json)
 $native = @((Invoke-WebRequest -Uri $nativeUrl).Content | ConvertFrom-Json)
 $guildhest = @((Invoke-WebRequest -Uri $guildhestUrl).Content | ConvertFrom-Json)
@@ -21,16 +26,16 @@ $bocchi = @((Invoke-WebRequest -Uri $bocchiUrl).Content | ConvertFrom-Json)
 if ($bocchi.Count -ne 1 -or $bocchi[0].InternalName -cne 'BOCCHI' -or [int]$bocchi[0].DalamudApiLevel -ne 15) { throw 'Expected the Wayne BOCCHI Global build.' }
 $hunting = @((Invoke-WebRequest -Uri $huntingUrl).Content | ConvertFrom-Json)
 if ($hunting.Count -ne 1 -or $hunting[0].InternalName -ne 'AutomaticHunting') { throw 'Expected AutomaticHunting.' }
-if ($hunting[0].Name -cne 'AutomaticHunting Global' -or [version]$hunting[0].AssemblyVersion -lt [version]'2.4.5.3') { throw 'Expected the WayneXXDD Global build.' }
+if ($hunting[0].Name -cne 'AutomaticHunting Global' -or [version]$hunting[0].AssemblyVersion -lt [version]'2.4.5.3') { throw 'Expected the Global compatibility build.' }
 & (Join-Path $PSScriptRoot 'Validate-ExternalPlugin.ps1') -Manifest $hunting[0]
 if ($combo.Count -ne 2 -or ((@($combo.InternalName | Sort-Object) -join ',') -ne 'Oracle,XIVComboExpandedest')) { throw 'Expected Combo and Oracle.' }
 if ($native.Count -ne 1 -or $native[0].InternalName -ne 'NativeChatTabs') { throw 'Expected Native Chat Tabs.' }
 if ($guildhest.Count -ne 1 -or $guildhest[0].InternalName -ne 'GuildhestQueue') { throw 'Expected Guildhest Queue.' }
 if ($buffOff.Count -ne 1 -or $buffOff[0].InternalName -ne 'RaidBuffOff') { throw 'Expected Raid Buff Off.' }
-$bmrRelease = Invoke-RestMethod -Uri 'https://api.github.com/repos/WayneXXDD/BossmodRebornCN/releases/latest'
+$bmrRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/BossmodRebornCN/releases/latest"
 $bmrVersion = $bmrRelease.tag_name
 if ($bmrRelease.draft -or $bmrRelease.prerelease -or $bmrVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Expected a published version of the BossModReborn fork.' }
-$bmrBase = "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/$bmrVersion"
+$bmrBase = "https://github.com/$owner/BossmodRebornCN/releases/download/$bmrVersion"
 $bmrManifests = @($bmrRelease.assets | Where-Object { $_.name -ceq 'BossModReborn.json' -and $_.browser_download_url -ceq "$bmrBase/BossModReborn.json" })
 $bmrPackages = @($bmrRelease.assets | Where-Object { $_.name -ceq 'latest.zip' -and $_.browser_download_url -ceq "$bmrBase/latest.zip" })
 if ($bmrManifests.Count -ne 1 -or $bmrPackages.Count -ne 1 -or $bmrPackages[0].size -le 0) { throw 'BossModReborn release is missing its manifest or package.' }
@@ -39,8 +44,8 @@ if ($bmrResponse -is [byte[]]) { $bmrResponse = [Text.Encoding]::UTF8.GetString(
 $bmr = $bmrResponse | ConvertFrom-Json
 if ($bmr.InternalName -cne 'BossModReborn' -or $bmr.AssemblyVersion -ne $bmrVersion -or [int]$bmr.DalamudApiLevel -ne 15) { throw 'BossModReborn package identity, version, or API does not match.' }
 if ($bmr.DownloadLinkInstall -cne $bmrPackages[0].browser_download_url -or $bmr.DownloadLinkUpdate -cne $bmrPackages[0].browser_download_url) { throw 'BossModReborn download links do not match its verified release.' }
-$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) | Sort-Object InternalName)
-if ($entries.Count -ne 10 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,GuildhestQueue,NativeChatTabs,Oracle,RaidBuffOff,WayneComboTimer,WayneQoLBar,XIVComboExpandedest')) { throw 'Plugin index is incomplete or duplicated.' }
+$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) | Sort-Object InternalName)
+if ($entries.Count -ne 11 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,GuildhestQueue,NativeChatTabs,Oracle,PortraitFixer,RaidBuffOff,WayneComboTimer,WayneQoLBar,XIVComboExpandedest')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -52,11 +57,12 @@ foreach ($entry in $entries) {
         'WayneComboTimer' { 'ComboTimer' }
         'BOCCHI' { 'BOCCHI' }
         'WayneQoLBar' { 'QoLBar' }
+        'PortraitFixer' { 'XIVPlugins' }
         default { 'Combo' }
     }
-    $expected = "https://raw.githubusercontent.com/WayneXXDD/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
+    $expected = "https://raw.githubusercontent.com/$owner/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -64,7 +70,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
@@ -79,5 +85,5 @@ if (Test-Path -LiteralPath $path) {
         if ($old -and [version]$entry.AssemblyVersion -lt [version]$old.AssemblyVersion) { throw "Refusing version downgrade: $($entry.InternalName)." }
     }
 }
-[IO.File]::WriteAllText($path,(ConvertTo-Json -InputObject $entries -Depth 30) + "`n",[Text.UTF8Encoding]::new($false))
+[IO.File]::WriteAllText($path,(ConvertTo-Json -InputObject $entries -Depth 30) + [char]10,[Text.UTF8Encoding]::new($false))
 Write-Output ('Validated index: ' + ($entries.InternalName -join ', '))
