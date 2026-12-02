@@ -3,6 +3,21 @@ param()
 $ErrorActionPreference = 'Stop'
 $owner = $env:GITHUB_REPOSITORY_OWNER
 if ([string]::IsNullOrWhiteSpace($owner)) { throw 'Missing repository owner.' }
+$noClippyUrl = "https://raw.githubusercontent.com/$owner/NoClippy/plugin-repo/build-manifest.json"
+$reActionUrl = "https://raw.githubusercontent.com/$owner/ReActionEX/plugin-repo/build-manifest.json"
+$dsrUrl = "https://raw.githubusercontent.com/$owner/DSREyeLocator/plugin-repo/build-manifest.json"
+$noClippy = @((Invoke-WebRequest -Uri $noClippyUrl).Content | ConvertFrom-Json)
+$reAction = @((Invoke-WebRequest -Uri $reActionUrl).Content | ConvertFrom-Json)
+$dsr = @((Invoke-WebRequest -Uri $dsrUrl).Content | ConvertFrom-Json)
+foreach ($check in @(
+    @{ Entries = $noClippy; Id = 'NoClippy'; Minimum = '0.5.0.25' },
+    @{ Entries = $reAction; Id = 'ReActionEx'; Minimum = '1.0.1.3' },
+    @{ Entries = $dsr; Id = 'DSREyeLocator'; Minimum = '2.0.1.11' }
+)) {
+    if ($check.Entries.Count -ne 1 -or $check.Entries[0].InternalName -cne $check.Id -or [int]$check.Entries[0].DalamudApiLevel -ne 15 -or [version]$check.Entries[0].AssemblyVersion -lt [version]$check.Minimum) {
+        throw "Invalid native-hook compatibility build: $($check.Id)."
+    }
+}
 $portraitUrl = "https://raw.githubusercontent.com/$owner/XIVPlugins/plugin-repo/build-manifest.json"
 $portrait = @((Invoke-WebRequest -Uri $portraitUrl).Content | ConvertFrom-Json)
 if ($portrait.Count -ne 1 -or $portrait[0].InternalName -cne 'PortraitFixer' -or [int]$portrait[0].DalamudApiLevel -ne 15 -or [version]$portrait[0].AssemblyVersion -lt [version]'1.0.1.8') { throw 'Expected the PortraitFixer compatibility build.' }
@@ -47,8 +62,8 @@ if ($bmr.InternalName -cne 'BossModReborn' -or $bmr.AssemblyVersion -ne $bmrVers
 if ($bmr.DownloadLinkInstall -cne $bmrPackages[0].browser_download_url -or $bmr.DownloadLinkUpdate -cne $bmrPackages[0].browser_download_url) { throw 'BossModReborn download links do not match its verified release.' }
 $vote = @((Invoke-WebRequest -Uri $voteUrl).Content | ConvertFrom-Json)
 if ($vote.Count -ne 1 -or $vote[0].InternalName -cne 'XIVoteck' -or [int]$vote[0].DalamudApiLevel -ne 15 -or [version]$vote[0].AssemblyVersion -lt [version]'0.1.0.0') { throw 'Expected the XIVoteck plugin package.' }
-$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) | Sort-Object InternalName)
-if ($entries.Count -ne 12 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,GuildhestQueue,NativeChatTabs,Oracle,PortraitFixer,RaidBuffOff,WayneComboTimer,WayneQoLBar,XIVComboExpandedest,XIVoteck')) { throw 'Plugin index is incomplete or duplicated.' }
+$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) | Sort-Object InternalName)
+if ($entries.Count -ne 15 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WayneQoLBar,XIVComboExpandedest,XIVoteck')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -61,12 +76,15 @@ foreach ($entry in $entries) {
         'BOCCHI' { 'BOCCHI' }
         'WayneQoLBar' { 'QoLBar' }
         'PortraitFixer' { 'XIVPlugins' }
+        'NoClippy' { 'NoClippy' }
+        'ReActionEx' { 'ReActionEX' }
+        'DSREyeLocator' { 'DSREyeLocator' }
         'XIVoteck' { 'XIVoteck' }
         default { 'Combo' }
     }
     $expected = "https://raw.githubusercontent.com/$owner/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck','NoClippy','ReActionEx','DSREyeLocator')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -74,7 +92,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck','NoClippy','ReActionEx','DSREyeLocator')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
