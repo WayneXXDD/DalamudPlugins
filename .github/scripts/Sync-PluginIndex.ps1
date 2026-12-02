@@ -49,7 +49,9 @@ if ($combo.Count -ne 2 -or ((@($combo.InternalName | Sort-Object) -join ',') -ne
 if ($native.Count -ne 1 -or $native[0].InternalName -ne 'NativeChatTabs') { throw 'Expected Native Chat Tabs.' }
 if ($guildhest.Count -ne 1 -or $guildhest[0].InternalName -ne 'GuildhestQueue') { throw 'Expected Guildhest Queue.' }
 if ($buffOff.Count -ne 1 -or $buffOff[0].InternalName -ne 'RaidBuffOff') { throw 'Expected Raid Buff Off.' }
-$bmrRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/BossmodRebornCN/releases/latest"
+$githubHeaders = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'WayneXXDD-DalamudPlugins' }
+if (-not [string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { $githubHeaders.Authorization = "Bearer $env:GH_TOKEN" }
+$bmrRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/BossmodRebornCN/releases/latest" -Headers $githubHeaders
 $bmrVersion = $bmrRelease.tag_name
 if ($bmrRelease.draft -or $bmrRelease.prerelease -or $bmrVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Expected a published version of the BossModReborn fork.' }
 $bmrBase = "https://github.com/$owner/BossmodRebornCN/releases/download/$bmrVersion"
