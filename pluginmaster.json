@@ -280,5 +280,32 @@
     "IsHide": false,
     "IsTestingExclusive": false,
     "LastUpdate": 1796208772
+  },
+  {
+    "Author": "kuchris",
+    "Name": "XIVoteck",
+    "InternalName": "XIVoteck",
+    "AssemblyVersion": "0.1.0.0",
+    "Description": "When someone starts a vote to abandon, shows the starter's name in a small window next to the vote dialog and as a clickable name in chat. Developer mode adds probe reports for decoding other vote types.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/WayneXXDD/XIVoteck",
+    "Tags": [
+      "vote",
+      "party",
+      "duty"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Shows who started a party vote (vote abandon).",
+    "AcceptsFeedback": false,
+    "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/main/images/icon.png",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/plugin-repo/plugins/XIVoteck/latest.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/plugin-repo/plugins/XIVoteck/latest.zip",
+    "IsHide": false,
+    "IsTestingExclusive": false,
+    "LastUpdate": 1796213266
   }
 ]

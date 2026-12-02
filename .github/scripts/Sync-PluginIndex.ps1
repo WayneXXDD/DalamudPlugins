@@ -13,6 +13,7 @@ $buffOffUrl = "https://raw.githubusercontent.com/$owner/RaidBuffOff/plugin-repo/
 $bocchiUrl = "https://raw.githubusercontent.com/$owner/BOCCHI/plugin-repo/build-manifest.json"
 $timerUrl = "https://raw.githubusercontent.com/$owner/ComboTimer/plugin-repo/build-manifest.json"
 $qolBarUrl = "https://raw.githubusercontent.com/$owner/QoLBar/plugin-repo/build-manifest.json"
+$voteUrl = "https://raw.githubusercontent.com/$owner/XIVoteck/plugin-repo/build-manifest.json"
 $huntingUrl = "https://raw.githubusercontent.com/$owner/AutomaticHuntingGlobal/main/AutomaticHunting.json"
 $combo = @((Invoke-WebRequest -Uri $comboUrl).Content | ConvertFrom-Json)
 $native = @((Invoke-WebRequest -Uri $nativeUrl).Content | ConvertFrom-Json)
@@ -44,8 +45,10 @@ if ($bmrResponse -is [byte[]]) { $bmrResponse = [Text.Encoding]::UTF8.GetString(
 $bmr = $bmrResponse | ConvertFrom-Json
 if ($bmr.InternalName -cne 'BossModReborn' -or $bmr.AssemblyVersion -ne $bmrVersion -or [int]$bmr.DalamudApiLevel -ne 15) { throw 'BossModReborn package identity, version, or API does not match.' }
 if ($bmr.DownloadLinkInstall -cne $bmrPackages[0].browser_download_url -or $bmr.DownloadLinkUpdate -cne $bmrPackages[0].browser_download_url) { throw 'BossModReborn download links do not match its verified release.' }
-$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) | Sort-Object InternalName)
-if ($entries.Count -ne 11 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,GuildhestQueue,NativeChatTabs,Oracle,PortraitFixer,RaidBuffOff,WayneComboTimer,WayneQoLBar,XIVComboExpandedest')) { throw 'Plugin index is incomplete or duplicated.' }
+$vote = @((Invoke-WebRequest -Uri $voteUrl).Content | ConvertFrom-Json)
+if ($vote.Count -ne 1 -or $vote[0].InternalName -cne 'XIVoteck' -or [int]$vote[0].DalamudApiLevel -ne 15 -or [version]$vote[0].AssemblyVersion -lt [version]'0.1.0.0') { throw 'Expected the XIVoteck plugin package.' }
+$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) | Sort-Object InternalName)
+if ($entries.Count -ne 12 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,BOCCHI,BossModReborn,GuildhestQueue,NativeChatTabs,Oracle,PortraitFixer,RaidBuffOff,WayneComboTimer,WayneQoLBar,XIVComboExpandedest,XIVoteck')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -58,11 +61,12 @@ foreach ($entry in $entries) {
         'BOCCHI' { 'BOCCHI' }
         'WayneQoLBar' { 'QoLBar' }
         'PortraitFixer' { 'XIVPlugins' }
+        'XIVoteck' { 'XIVoteck' }
         default { 'Combo' }
     }
     $expected = "https://raw.githubusercontent.com/$owner/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -70,7 +74,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
