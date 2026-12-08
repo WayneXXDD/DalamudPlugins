@@ -146,7 +146,7 @@
     "TestingDalamudApiLevel": 15,
     "Changelog": "0.1.1.0: Add optional forward movement once per entry after Duty Start and character control are available. Adjustable ready delay and movement duration. Stop movement on timeout, combat, casting, manual cancellation, loop stop, completion or unload; do not take over existing auto-run.",
     "IsHide": false,
-    "LastUpdate": 1793503947,
+    "LastUpdate": 1796761434,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/GuildhestQueue/plugin-repo/plugins/GuildhestQueue/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/GuildhestQueue/plugin-repo/plugins/GuildhestQueue/latest.zip",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/WayneXXDD/GuildhestQueue/plugin-repo/plugins/GuildhestQueue/latest.zip"
@@ -172,7 +172,7 @@
     "IsTestingExclusive": true,
     "Changelog": "0.1.6.0: Add a native-style gear button beside the extra tab pair. Clicking it opens the same settings as /nct. The button follows the saved horizontal and vertical offsets, uses the native circle-button icon and hover effects, and is included in the tab group's click area.",
     "IsHide": false,
-    "LastUpdate": 1796208794,
+    "LastUpdate": 1796761543,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/NativeChatTabs/plugin-repo/plugins/NativeChatTabs/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/NativeChatTabs/plugin-repo/plugins/NativeChatTabs/latest.zip",
     "DownloadLinkTesting": "https://raw.githubusercontent.com/WayneXXDD/NativeChatTabs/plugin-repo/plugins/NativeChatTabs/latest.zip"
@@ -223,7 +223,7 @@
     "DownloadLinkTesting": "https://raw.githubusercontent.com/WayneXXDD/Combo/plugin-repo/plugins/Oracle/latest.zip",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1796727166
+    "LastUpdate": 1796761468
   },
   {
     "Author": "Aida Enna",
@@ -268,7 +268,7 @@
     "IsTestingExclusive": false,
     "Changelog": "1.0.0.1: Fix oversized black tooltip flashes when hovering buff checkboxes. Measure and set tooltip dimensions before opening and wrap descriptions at a bounded width.",
     "IsHide": false,
-    "LastUpdate": 1793787587,
+    "LastUpdate": 1796761462,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/RaidBuffOff/plugin-repo/plugins/RaidBuffOff/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/RaidBuffOff/plugin-repo/plugins/RaidBuffOff/latest.zip"
   },
@@ -366,7 +366,7 @@
     "DownloadLinkTesting": "https://raw.githubusercontent.com/WayneXXDD/Combo/plugin-repo/plugins/XIVComboExpandedest/latest.zip",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1796727166
+    "LastUpdate": 1796761468
   },
   {
     "Author": "kuchris",
