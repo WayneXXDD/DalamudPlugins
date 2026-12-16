@@ -226,29 +226,6 @@
     "LastUpdate": 1797164580
   },
   {
-    "Author": "shdwp, Avaflow, abashby, nebel",
-    "Name": "Party Icons (Wayne)",
-    "InternalName": "PartyIcons",
-    "AssemblyVersion": "1.2.3.6",
-    "Description": "Adjusts player nameplates base on current content. For example you can display raid positions (that are assigned automatically by listening to the chat), job icons, or names with job icons.\n\nReverse-engineering effort achieved by authors of JobIcons: haplo, daemitus, Loskh, wozaiha, without them this plugin would not be possible!",
-    "ApplicableVersion": "any",
-    "RepoUrl": "https://github.com/WayneXXDD/xivPartyIcons",
-    "Tags": [
-      "UI"
-    ],
-    "DalamudApiLevel": 15,
-    "LoadRequiredState": 0,
-    "LoadSync": false,
-    "CanUnloadAsync": false,
-    "LoadPriority": 0,
-    "Punchline": "Replace names with job icons, raid role positions and more!",
-    "Changelog": "新增 Roles 職業分配優先順序。預設關閉，保留報位與固定分配。",
-    "AcceptsFeedback": true,
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/xivPartyIcons/plugin-repo/plugins/PartyIcons/latest.zip",
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/xivPartyIcons/plugin-repo/plugins/PartyIcons/latest.zip",
-    "LastUpdate": 1797451276
-  },
-  {
     "Author": "Aida Enna",
     "Name": "Portrait Fixer",
     "ApplicableVersion": "any",
@@ -343,6 +320,29 @@
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/ComboTimer/plugin-repo/plugins/WayneComboTimer/latest.zip",
     "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/ComboTimer/main/assets/icon.png",
     "Changelog": "Resolve Daily Routines 2.3.2.0 module IDs and check saved switches when IPC is unavailable. Preserve Object Scale settings during unknown states."
+  },
+  {
+    "Author": "WayneXXDD / shdwp, Avaflow, abashby, nebel",
+    "Name": "Party Icons",
+    "InternalName": "WaynePartyIcons",
+    "AssemblyVersion": "1.2.3.7",
+    "Description": "Adjusts player nameplates base on current content. For example you can display raid positions (that are assigned automatically by listening to the chat), job icons, or names with job icons.\n\nReverse-engineering effort achieved by authors of JobIcons: haplo, daemitus, Loskh, wozaiha, without them this plugin would not be possible!",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/WayneXXDD/xivPartyIcons",
+    "Tags": [
+      "UI"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "自訂職業優先順序與隊伍分工。請先停用官方 Party Icons。",
+    "Changelog": "獨立安裝版本。首次使用自動匯入原 Party Icons 設定。",
+    "AcceptsFeedback": true,
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/xivPartyIcons/plugin-repo/plugins/WaynePartyIcons/latest.zip",
+    "LastUpdate": 1797452064,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/xivPartyIcons/plugin-repo/plugins/WaynePartyIcons/latest.zip"
   },
   {
     "Author": "UnknownX / WayneXXDD",
