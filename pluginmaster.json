@@ -77,7 +77,7 @@
     "InternalName": "BossModReborn",
     "RepoUrl": "https://github.com/WayneXXDD/BossmodRebornCN",
     "Description": "支持斗兽自走棋部分线路",
-    "Changelog": "7.5.6.18 將 DTR 的 AI 開關狀態顯示為 AI: On 或 AI: Off。",
+    "Changelog": "7.5.6.19 修正 DSR 團滅復活時 P2 騎神被舊物件占用的問題。",
     "ApplicableVersion": "any",
     "Tags": [
       "combat",
@@ -102,9 +102,9 @@
       "https://raw.githubusercontent.com/FFXIV-CombatReborn/BossmodReborn/master/Data/image2.png",
       "https://raw.githubusercontent.com/FFXIV-CombatReborn/BossmodReborn/master/Data/image3.png"
     ],
-    "AssemblyVersion": "7.5.6.18",
-    "DownloadLinkInstall": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.18/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.18/latest.zip"
+    "AssemblyVersion": "7.5.6.19",
+    "DownloadLinkInstall": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.19/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.19/latest.zip"
   },
   {
     "Author": "NightmareXIV",
@@ -224,6 +224,29 @@
     "IsHide": false,
     "IsTestingExclusive": false,
     "LastUpdate": 1797164580
+  },
+  {
+    "Author": "shdwp, Avaflow, abashby, nebel",
+    "Name": "Party Icons (Wayne)",
+    "InternalName": "PartyIcons",
+    "AssemblyVersion": "1.2.3.6",
+    "Description": "Adjusts player nameplates base on current content. For example you can display raid positions (that are assigned automatically by listening to the chat), job icons, or names with job icons.\n\nReverse-engineering effort achieved by authors of JobIcons: haplo, daemitus, Loskh, wozaiha, without them this plugin would not be possible!",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/WayneXXDD/xivPartyIcons",
+    "Tags": [
+      "UI"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Punchline": "Replace names with job icons, raid role positions and more!",
+    "Changelog": "新增 Roles 職業分配優先順序。預設關閉，保留報位與固定分配。",
+    "AcceptsFeedback": true,
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/xivPartyIcons/plugin-repo/plugins/PartyIcons/latest.zip",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/xivPartyIcons/plugin-repo/plugins/PartyIcons/latest.zip",
+    "LastUpdate": 1797451276
   },
   {
     "Author": "Aida Enna",
