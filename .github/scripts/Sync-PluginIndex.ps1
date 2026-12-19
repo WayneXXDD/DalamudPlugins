@@ -96,6 +96,9 @@ foreach ($entry in $entries) {
         default { 'Combo' }
     }
     $expected = "https://raw.githubusercontent.com/$owner/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
+    if ($entry.InternalName -ceq 'WayneXIVoteck') {
+        $expected = "https://raw.githubusercontent.com/$owner/XIVoteck/plugin-repo/plugins/WayneXIVoteck/$([version]$entry.AssemblyVersion).zip"
+    }
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
     if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
