@@ -370,7 +370,7 @@
     "Author": "WayneXXDD",
     "Name": "XIVoteck",
     "InternalName": "WayneXIVoteck",
-    "AssemblyVersion": "0.1.2.0",
+    "AssemblyVersion": "0.1.2.1",
     "Description": "在投票視窗旁顯示發起者，也可在聊天欄點選角色名稱。使用 /voteprobe 開啟設定，或用 /voteprobe history 查看最近 10 次放棄任務投票的發起者。登出時清除紀錄。 原作 kuchris。請先停用舊版，避免重複提示。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/WayneXXDD/XIVoteck",
@@ -386,13 +386,13 @@
     "LoadPriority": 0,
     "Punchline": "顯示放棄任務投票的發起者與最近 10 次紀錄。",
     "AcceptsFeedback": false,
-    "Changelog": "改用獨立識別 WayneXIVoteck，首次載入沿用舊版設定。請先停用舊版 XIVoteck。",
+    "Changelog": "補上安裝包內的圖標網址，修正安裝後顯示問號的問題。",
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/plugin-repo/plugins/WayneXIVoteck/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/plugin-repo/plugins/WayneXIVoteck/latest.zip",
     "IsHide": false,
     "IsTestingExclusive": false,
     "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/45b9b5b7d2958c354dcf2186ab77750b13ec177e/images/icon.png",
-    "LastUpdate": 1797665760
+    "LastUpdate": 1797666060
   },
   {
     "Author": "attick, daemitus, alymphocyte, grammernatzi",
