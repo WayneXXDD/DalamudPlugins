@@ -395,8 +395,8 @@
     "Author": "kuchris",
     "Name": "XIVoteck",
     "InternalName": "XIVoteck",
-    "AssemblyVersion": "0.1.0.0",
-    "Description": "When someone starts a vote to abandon, shows the starter's name in a small window next to the vote dialog and as a clickable name in chat. Developer mode adds probe reports for decoding other vote types.",
+    "AssemblyVersion": "0.1.1.0",
+    "Description": "在投票視窗旁顯示發起者，也可在聊天欄點選角色名稱。使用 /voteprobe 開啟設定，或用 /voteprobe history 查看最近 10 次放棄任務投票的發起者。登出時清除紀錄。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/WayneXXDD/XIVoteck",
     "Tags": [
@@ -409,13 +409,14 @@
     "LoadSync": false,
     "CanUnloadAsync": false,
     "LoadPriority": 0,
-    "Punchline": "Shows who started a party vote (vote abandon).",
+    "Punchline": "顯示放棄任務投票的發起者與最近 10 次紀錄。",
     "AcceptsFeedback": false,
-    "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/main/images/icon.png",
+    "Changelog": "繁體中文介面與聊天提示。新增投票紀錄分頁，登出時清除。",
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/plugin-repo/plugins/XIVoteck/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/plugin-repo/plugins/XIVoteck/latest.zip",
     "IsHide": false,
     "IsTestingExclusive": false,
-    "LastUpdate": 1796213266
+    "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/XIVoteck/113dd2fa5d10794f0ba35c0b0887960b798d9699/images/icon.png",
+    "LastUpdate": 1797665238
   }
 ]
