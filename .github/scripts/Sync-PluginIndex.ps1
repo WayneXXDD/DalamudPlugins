@@ -66,7 +66,7 @@ if ($bmr.DownloadLinkInstall -cne $bmrPackages[0].browser_download_url -or $bmr.
 $avarice = @((Invoke-WebRequest -Uri $avariceUrl).Content | ConvertFrom-Json)
 if ($avarice.Count -ne 1 -or $avarice[0].InternalName -cne 'Avarice' -or [int]$avarice[0].DalamudApiLevel -ne 15 -or [version]$avarice[0].AssemblyVersion -lt [version]'2.2.0.15') { throw 'Expected the v13-based Avarice Viper fix.' }
 $vote = @((Invoke-WebRequest -Uri $voteUrl).Content | ConvertFrom-Json)
-if ($vote.Count -ne 1 -or $vote[0].InternalName -cne 'XIVoteck' -or [int]$vote[0].DalamudApiLevel -ne 15 -or [version]$vote[0].AssemblyVersion -lt [version]'0.1.0.0') { throw 'Expected the XIVoteck plugin package.' }
+if ($vote.Count -ne 1 -or $vote[0].InternalName -cne 'WayneXIVoteck' -or [int]$vote[0].DalamudApiLevel -ne 15 -or [version]$vote[0].AssemblyVersion -lt [version]'0.1.2.0') { throw 'Expected the WayneXIVoteck plugin package.' }
 $partyUrl = "https://raw.githubusercontent.com/$owner/xivPartyIcons/plugin-repo/build-manifest.json"
 $party = @(Invoke-RestMethod -Uri $partyUrl | ForEach-Object { $_ })
 if ($party.Count -ne 1 -or $party[0].InternalName -cne 'WaynePartyIcons' -or
@@ -74,7 +74,7 @@ if ($party.Count -ne 1 -or $party[0].InternalName -cne 'WaynePartyIcons' -or
     throw 'Invalid PartyIcons manifest.'
 }
 $entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) + @($avarice) + @($party) | Sort-Object InternalName)
-if ($entries.Count -ne 17 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,XIVComboExpandedest,XIVoteck')) { throw 'Plugin index is incomplete or duplicated.' }
+if ($entries.Count -ne 17 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneXIVoteck,XIVComboExpandedest')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -92,12 +92,12 @@ foreach ($entry in $entries) {
         'NoClippy' { 'NoClippy' }
         'ReActionEx' { 'ReActionEX' }
         'DSREyeLocator' { 'DSREyeLocator' }
-        'XIVoteck' { 'XIVoteck' }
+        'WayneXIVoteck' { 'XIVoteck' }
         default { 'Combo' }
     }
     $expected = "https://raw.githubusercontent.com/$owner/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -105,7 +105,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','XIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
