@@ -47,14 +47,14 @@
     "Author": "KanoNoUta、岚玉棠；WayneXXDD（胡蘿蔔尋路移植）",
     "Name": "BOCCHI（Wayne 胡蘿蔔修正版）",
     "InternalName": "BOCCHI",
-    "AssemblyVersion": "3.7.0.0",
+    "AssemblyVersion": "3.7.1.0",
     "Punchline": "沿用目前設定，北島胡蘿蔔採用原版 4.3 完整搜尋流程",
     "Description": "BOCCHI 旨在让您的新月岛体验更加流畅。\n- 不再有那些烦人的“跑腿”或“寻找宝箱”了。那是给失败者玩的。\n- 一个可爱的小 Fate 和 CE 面板会告诉您它提供了什么奖励，并帮助您自动找到它，哇哦。\n- 一个极端非法的“非法模式”，适合那些宁愿摸摸草地或玩有价值内容的游戏的人。",
     "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/BOCCHI/main/assets/icon.png",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "RepoUrl": "https://github.com/WayneXXDD/BOCCHI",
-    "Changelog": "3.7.0.0 新月島六項模組及進退島改用 Nexus HUD 2.0.0.0。",
+    "Changelog": "3.7.1.0 恢復 DR 六項模組按鈕及南北島進退島指令。原退本提供者 2 自動沿用 DailyRoutines。",
     "AcceptsFeedback": true,
     "Tags": [
       "BOCCHI",
@@ -299,12 +299,12 @@
     "Author": "WayneXXDD",
     "Name": "Nexus HUD",
     "InternalName": "WayneComboTimer",
-    "AssemblyVersion": "2.1.1.0",
+    "AssemblyVersion": "2.2.0.0",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "any",
     "IsTestingExclusive": false,
     "Punchline": "Combat, UI and automation tools with independent switches.",
-    "Description": "Nexus HUD tools grouped into Combat, UI, System, Automation, Inventory, Duty, Occult Crescent, Fate and Secret. Auto FATE supports outdoor areas with the original vnavmesh and an optional RSR, Wrath or BossMod Reborn combat provider. Open /ct for settings.",
+    "Description": "Nexus HUD tools grouped into Combat, UI, System, Automation, Inventory, Fate and Secret. Auto FATE supports outdoor areas with the original vnavmesh and an optional RSR, Wrath or BossMod Reborn combat provider. Open /ct for settings.",
     "RepoUrl": "https://github.com/WayneXXDD/ComboTimer",
     "Tags": [
       "UI",
@@ -319,7 +319,7 @@
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/ComboTimer/plugin-repo/plugins/WayneComboTimer/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/ComboTimer/plugin-repo/plugins/WayneComboTimer/latest.zip",
     "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/ComboTimer/main/assets/icon.png",
-    "Changelog": "新月島改用五欄圖示職業列表與情報面板圖示，預設隱藏場景活動文字。縮短南北島入口選單等待。Auto Shop Info 改用物品說明及右鍵選單。遊戲內顯示與進島待實測。"
+    "Changelog": "移除新月島六項及相關設定，保留 Inventory 四項及 Fate 自動交付。修正 DR 2.3.3.1 狀態辨識，重複功能暫停時保留設定。"
   },
   {
     "Author": "WayneXXDD / shdwp, Avaflow, abashby, nebel",
