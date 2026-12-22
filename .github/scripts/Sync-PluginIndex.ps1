@@ -73,8 +73,18 @@ if ($party.Count -ne 1 -or $party[0].InternalName -cne 'WaynePartyIcons' -or
     [int]$party[0].DalamudApiLevel -ne 15 -or [version]$party[0].AssemblyVersion -lt [version]'1.2.3.7') {
     throw 'Invalid PartyIcons manifest.'
 }
-$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) + @($avarice) + @($party) | Sort-Object InternalName)
-if ($entries.Count -ne 17 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneXIVoteck,XIVComboExpandedest')) { throw 'Plugin index is incomplete or duplicated.' }
+$zan = Get-Content -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'plugins/ZanFocus/ZanFocus.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+if ($zan.InternalName -cne 'ZanFocus' -or [int]$zan.DalamudApiLevel -ne 15 -or
+    $zan.AssemblyVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Invalid ZanFocus manifest.' }
+$archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $env:GITHUB_WORKSPACE "plugins/ZanFocus/$($zan.AssemblyVersion).zip"))
+try {
+    if (($archive.Entries.FullName | Sort-Object) -join ',' -cne 'ZanFocus.dll,ZanFocus.json') { throw 'Invalid ZanFocus package.' }
+    $reader = [IO.StreamReader]::new($archive.GetEntry('ZanFocus.json').Open())
+    try { $embedded = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
+    if (($embedded | ConvertTo-Json -Depth 15) -cne ($zan | ConvertTo-Json -Depth 15)) { throw 'ZanFocus manifest mismatch.' }
+} finally { $archive.Dispose() }
+$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) + @($avarice) + @($party) + @($zan) | Sort-Object InternalName)
+if ($entries.Count -ne 18 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneXIVoteck,XIVComboExpandedest,ZanFocus')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -99,8 +109,11 @@ foreach ($entry in $entries) {
     if ($entry.InternalName -ceq 'WayneXIVoteck') {
         $expected = "https://raw.githubusercontent.com/$owner/XIVoteck/plugin-repo/plugins/WayneXIVoteck/$([version]$entry.AssemblyVersion).zip"
     }
+    if ($entry.InternalName -ceq 'ZanFocus') {
+        $expected = "https://raw.githubusercontent.com/$owner/DalamudPlugins/main/plugins/ZanFocus/$($entry.AssemblyVersion).zip"
+    }
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -108,7 +121,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
