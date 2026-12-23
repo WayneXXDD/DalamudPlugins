@@ -371,7 +371,7 @@
     "Name": "XIVoteck",
     "InternalName": "WayneXIVoteck",
     "AssemblyVersion": "0.1.2.1",
-    "Description": "在投票視窗旁顯示發起者，也可在聊天欄點選角色名稱。使用 /voteprobe 開啟設定，或用 /voteprobe history 查看最近 10 次放棄任務投票的發起者。登出時清除紀錄。 原作 kuchris。請先停用舊版，避免重複提示。",
+    "Description": "在投票視窗旁顯示發起者，也可在聊天欄點選角色名稱。使用 /voteprobe 開啟設定，或用 /voteprobe history 查看最近 10 次放棄任務投票的發起者。登出時清除紀錄。請先停用舊版，避免重複提示。",
     "ApplicableVersion": "any",
     "RepoUrl": "https://github.com/WayneXXDD/XIVoteck",
     "Tags": [
