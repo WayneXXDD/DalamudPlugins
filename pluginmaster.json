@@ -286,14 +286,14 @@
       "jobs"
     ],
     "InternalName": "ReActionEx",
-    "AssemblyVersion": "1.0.1.4",
-    "Changelog": "Optional Party Panel UI Target support for existing Action Stacks. Original stack order and commands are retained.",
+    "AssemblyVersion": "1.0.1.5",
+    "Changelog": "Release ECommons hooks when the plugin unloads. Existing action stacks and targeting settings are unchanged.",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "any",
     "IsTestingExclusive": false,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
-    "LastUpdate": 1798078149
+    "LastUpdate": 1798108190
   },
   {
     "Author": "WayneXXDD",
