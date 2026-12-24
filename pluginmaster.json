@@ -286,14 +286,14 @@
       "jobs"
     ],
     "InternalName": "ReActionEx",
-    "AssemblyVersion": "1.0.1.3",
-    "Changelog": "Compatibility build: native hook declarations updated for API 15; existing settings and commands are retained.",
+    "AssemblyVersion": "1.0.1.4",
+    "Changelog": "Optional Party Panel UI Target support for existing Action Stacks. Original stack order and commands are retained.",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "any",
     "IsTestingExclusive": false,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
-    "LastUpdate": 1796213908
+    "LastUpdate": 1798078149
   },
   {
     "Author": "WayneXXDD",
