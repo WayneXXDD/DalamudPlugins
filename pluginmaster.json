@@ -286,14 +286,14 @@
       "jobs"
     ],
     "InternalName": "ReActionEx",
-    "AssemblyVersion": "1.0.1.5",
-    "Changelog": "Release ECommons hooks when the plugin unloads. Existing action stacks and targeting settings are unchanged.",
+    "AssemblyVersion": "1.0.1.6",
+    "Changelog": "Update target distance and focus lookups for API 15 and clean up compiler warnings. Existing action stacks and party targeting are preserved.",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "any",
     "IsTestingExclusive": false,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
-    "LastUpdate": 1798108190
+    "LastUpdate": 1798109990
   },
   {
     "Author": "WayneXXDD",
