@@ -73,23 +73,38 @@ if ($party.Count -ne 1 -or $party[0].InternalName -cne 'WaynePartyIcons' -or
     [int]$party[0].DalamudApiLevel -ne 15 -or [version]$party[0].AssemblyVersion -lt [version]'1.2.3.7') {
     throw 'Invalid PartyIcons manifest.'
 }
-$localNames = @('ZanFocus','PlateStudio')
-$localPlugins = foreach ($name in $localNames) {
-    $folder = Join-Path $env:GITHUB_WORKSPACE "plugins/$name"
-    $manifest = Get-Content -LiteralPath (Join-Path $folder "$name.json") -Raw -Encoding UTF8 | ConvertFrom-Json
-    if ($manifest.InternalName -cne $name -or [int]$manifest.DalamudApiLevel -ne 15 -or
-        $manifest.AssemblyVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw "Invalid $name manifest." }
-    $archive = [IO.Compression.ZipFile]::OpenRead((Join-Path $folder "$($manifest.AssemblyVersion).zip"))
+# Validate the manifest, build report and ZIP from the same distribution commit.
+$standalonePlugins = foreach ($name in @('ZanFocus','PlateStudio')) {
+    $ref = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$name/git/ref/heads/plugin-repo" -Headers $githubHeaders
+    $revision = $ref.object.sha
+    if ($revision -cnotmatch '^[0-9a-f]{40}$') { throw "Cannot resolve $name release." }
+    $base = "https://raw.githubusercontent.com/$owner/$name/$revision"
+    $client = [Net.Http.HttpClient]::new()
+    try {
+        $rows = @($client.GetStringAsync("$base/build-manifest.json").GetAwaiter().GetResult() | ConvertFrom-Json)
+        $report = $client.GetStringAsync("$base/validation-report.json").GetAwaiter().GetResult() | ConvertFrom-Json
+        $payload = $client.GetByteArrayAsync("$base/plugins/$name/latest.zip").GetAwaiter().GetResult()
+    } finally { $client.Dispose() }
+    $manifest = $rows[0]
+    if ($rows.Count -ne 1 -or $manifest.InternalName -cne $name -or [int]$manifest.DalamudApiLevel -ne 15 -or
+        $manifest.AssemblyVersion -notmatch '^\d+\.\d+\.\d+\.\d+$' -or $report.InternalName -cne $name -or
+        $report.AssemblyVersion -cne $manifest.AssemblyVersion -or $report.ZipSha256 -cne [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($payload))) {
+        throw "Invalid $name release or package checksum."
+    }
+    $archive = [IO.Compression.ZipArchive]::new([IO.MemoryStream]::new($payload,$false), [IO.Compression.ZipArchiveMode]::Read)
     try {
         if (($archive.Entries.FullName | Sort-Object) -join ',' -cne "$name.dll,$name.json" -or
             $archive.GetEntry("$name.dll").Length -le 0) { throw "Invalid $name package." }
         $reader = [IO.StreamReader]::new($archive.GetEntry("$name.json").Open())
         try { $embedded = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
         if (($embedded | ConvertTo-Json -Depth 15) -cne ($manifest | ConvertTo-Json -Depth 15)) { throw "$name manifest mismatch." }
+        $stream = $archive.GetEntry("$name.dll").Open()
+        try { $dllHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) } finally { $stream.Dispose() }
+        if ($report.DllSha256 -cne $dllHash) { throw "$name DLL mismatch." }
     } finally { $archive.Dispose() }
     $manifest
 }
-$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) + @($avarice) + @($party) + @($localPlugins) | Sort-Object InternalName)
+$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) + @($avarice) + @($party) + @($standalonePlugins) | Sort-Object InternalName)
 if ($entries.Count -ne 19 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PlateStudio,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneXIVoteck,XIVComboExpandedest,ZanFocus')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
@@ -105,6 +120,8 @@ foreach ($entry in $entries) {
         'BOCCHI' { 'BOCCHI' }
         'WayneQoLBar' { 'QoLBar' }
         'PortraitFixer' { 'XIVPlugins' }
+        'PlateStudio' { 'PlateStudio' }
+        'ZanFocus' { 'ZanFocus' }
         'NoClippy' { 'NoClippy' }
         'ReActionEx' { 'ReActionEX' }
         'DSREyeLocator' { 'DSREyeLocator' }
@@ -114,9 +131,6 @@ foreach ($entry in $entries) {
     $expected = "https://raw.githubusercontent.com/$owner/$repository/plugin-repo/plugins/$($entry.InternalName)/latest.zip"
     if ($entry.InternalName -ceq 'WayneXIVoteck') {
         $expected = "https://raw.githubusercontent.com/$owner/XIVoteck/plugin-repo/plugins/WayneXIVoteck/$([version]$entry.AssemblyVersion).zip"
-    }
-    if ($entry.InternalName -cin $localNames) {
-        $expected = "https://raw.githubusercontent.com/$owner/DalamudPlugins/main/plugins/$($entry.InternalName)/$($entry.AssemblyVersion).zip"
     }
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
     if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio')) { $downloadKeys += 'DownloadLinkTesting' }
