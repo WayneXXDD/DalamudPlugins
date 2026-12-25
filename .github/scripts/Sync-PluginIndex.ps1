@@ -74,11 +74,12 @@ if ($party.Count -ne 1 -or $party[0].InternalName -cne 'WaynePartyIcons' -or
     throw 'Invalid PartyIcons manifest.'
 }
 # Validate the manifest, build report and ZIP from the same distribution commit.
-$standalonePlugins = foreach ($name in @('ZanFocus','PlateStudio')) {
-    $ref = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$name/git/ref/heads/plugin-repo" -Headers $githubHeaders
+$standalonePlugins = foreach ($repositoryName in @('ZanFocus','PlateStudio','SimpleTweaksPlugin')) {
+    $name = if ($repositoryName -ceq 'SimpleTweaksPlugin') { 'WayneSimpleTweaks' } else { $repositoryName }
+    $ref = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repositoryName/git/ref/heads/plugin-repo" -Headers $githubHeaders
     $revision = $ref.object.sha
     if ($revision -cnotmatch '^[0-9a-f]{40}$') { throw "Cannot resolve $name release." }
-    $base = "https://raw.githubusercontent.com/$owner/$name/$revision"
+    $base = "https://raw.githubusercontent.com/$owner/$repositoryName/$revision"
     $client = [Net.Http.HttpClient]::new()
     try {
         $rows = @($client.GetStringAsync("$base/build-manifest.json").GetAwaiter().GetResult() | ConvertFrom-Json)
@@ -93,7 +94,25 @@ $standalonePlugins = foreach ($name in @('ZanFocus','PlateStudio')) {
     }
     $archive = [IO.Compression.ZipArchive]::new([IO.MemoryStream]::new($payload,$false), [IO.Compression.ZipArchiveMode]::Read)
     try {
-        if (($archive.Entries.FullName | Sort-Object) -join ',' -cne "$name.dll,$name.json" -or
+        $expectedFiles = if ($name -ceq 'WayneSimpleTweaks') {
+            @(
+                'Decorations/xmashat.png'
+                'images/icon.png'
+                'KamiToolKit.dll'
+                'LICENSE'
+                'TweakPreviews/SortWorldList.png'
+                'TweakPreviews/TooltipTweaks@BlueActionInfo.png'
+                'TweakPreviews/TooltipTweaks@CraftingActionInfo.png'
+                'TweakPreviews/TooltipTweaks@FoodStats.png'
+                'TweakPreviews/TooltipTweaks@PaintingPreview.png'
+                'TweakPreviews/UiAdjustments@BufflistVerticalGrowth.png'
+                'TweakPreviews/UiAdjustments@LimitBreakAdjustments.png'
+                'WayneSimpleTweaks.deps.json'
+                'WayneSimpleTweaks.dll'
+                'WayneSimpleTweaks.json'
+            ) -join ','
+        } else { "$name.dll,$name.json" }
+        if (($archive.Entries.FullName | Sort-Object) -join ',' -cne $expectedFiles -or
             $archive.GetEntry("$name.dll").Length -le 0) { throw "Invalid $name package." }
         $reader = [IO.StreamReader]::new($archive.GetEntry("$name.json").Open())
         try { $embedded = $reader.ReadToEnd() | ConvertFrom-Json } finally { $reader.Dispose() }
@@ -105,7 +124,7 @@ $standalonePlugins = foreach ($name in @('ZanFocus','PlateStudio')) {
     $manifest
 }
 $entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) + @($avarice) + @($party) + @($standalonePlugins) | Sort-Object InternalName)
-if ($entries.Count -ne 19 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PlateStudio,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneXIVoteck,XIVComboExpandedest,ZanFocus')) { throw 'Plugin index is incomplete or duplicated.' }
+if ($entries.Count -ne 20 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PlateStudio,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneSimpleTweaks,WayneXIVoteck,XIVComboExpandedest,ZanFocus')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -119,6 +138,7 @@ foreach ($entry in $entries) {
         'WayneComboTimer' { 'ComboTimer' }
         'BOCCHI' { 'BOCCHI' }
         'WayneQoLBar' { 'QoLBar' }
+        'WayneSimpleTweaks' { 'SimpleTweaksPlugin' }
         'PortraitFixer' { 'XIVPlugins' }
         'PlateStudio' { 'PlateStudio' }
         'ZanFocus' { 'ZanFocus' }
@@ -133,7 +153,7 @@ foreach ($entry in $entries) {
         $expected = "https://raw.githubusercontent.com/$owner/XIVoteck/plugin-repo/plugins/WayneXIVoteck/$([version]$entry.AssemblyVersion).zip"
     }
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','WayneSimpleTweaks','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -141,7 +161,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','WayneSimpleTweaks','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
