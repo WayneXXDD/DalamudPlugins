@@ -313,14 +313,14 @@
       "jobs"
     ],
     "InternalName": "ReActionEx",
-    "AssemblyVersion": "1.0.1.7",
-    "Changelog": "技能與選人詳細日誌預設關閉。需要排查時可在 Other Settings → Misc 開啟 Action Debug，重新載入後自動關閉。原有技能設定與選人規則不變。",
+    "AssemblyVersion": "1.0.1.8",
+    "Changelog": "修正鏡頭偏移時的自動選敵角度，支援 Party Marker Panel v7 滑鼠指向技能與射程預覽。既有技能設定與施放順序保留。",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "any",
     "IsTestingExclusive": false,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
-    "LastUpdate": 1798488673
+    "LastUpdate": 1798492504
   },
   {
     "Author": "WayneXXDD",
