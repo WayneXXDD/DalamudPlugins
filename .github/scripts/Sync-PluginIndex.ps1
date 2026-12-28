@@ -1,14 +1,29 @@
 [CmdletBinding()]
-param()
+param([switch] $Probe)
 $ErrorActionPreference = 'Stop'
 $owner = $env:GITHUB_REPOSITORY_OWNER
-if ([string]::IsNullOrWhiteSpace($owner)) { throw 'Missing repository owner.' }
-$noClippyUrl = "https://raw.githubusercontent.com/$owner/NoClippy/plugin-repo/build-manifest.json"
-$reActionUrl = "https://raw.githubusercontent.com/$owner/ReActionEX/plugin-repo/build-manifest.json"
-$dsrUrl = "https://raw.githubusercontent.com/$owner/DSREyeLocator/plugin-repo/build-manifest.json"
-$noClippy = @((Invoke-WebRequest -Uri $noClippyUrl).Content | ConvertFrom-Json)
-$reAction = @((Invoke-WebRequest -Uri $reActionUrl).Content | ConvertFrom-Json)
-$dsr = @((Invoke-WebRequest -Uri $dsrUrl).Content | ConvertFrom-Json)
+if ($owner -cne 'WayneXXDD') { throw 'Unexpected repository owner.' }
+$githubHeaders = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'WayneXXDD-DalamudPlugins'; 'Cache-Control' = 'no-cache' }
+if (-not [string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { $githubHeaders.Authorization = "Bearer $env:GH_TOKEN" }
+. (Join-Path $PSScriptRoot 'Index-Checks.ps1')
+$path = Join-Path $env:GITHUB_WORKSPACE 'pluginmaster.json'
+$previous = @()
+if (Test-Path -LiteralPath $path) { $previous = @(Get-Content -LiteralPath $path -Raw | ConvertFrom-Json) }
+$noClippy = @(Read-DistributionJson NoClippy)
+$reAction = @(Read-DistributionJson ReActionEX)
+$dsr = @(Read-DistributionJson DSREyeLocator)
+$portrait = @(Read-DistributionJson XIVPlugins)
+$combo = @(Read-DistributionJson Combo)
+$native = @(Read-DistributionJson NativeChatTabs)
+$guildhest = @(Read-DistributionJson GuildhestQueue)
+$buffOff = @(Read-DistributionJson RaidBuffOff)
+$timer = @(Read-DistributionJson ComboTimer)
+$qolBar = @(Read-DistributionJson QoLBar)
+$bocchi = @(Read-DistributionJson BOCCHI)
+$hunting = @(Read-DistributionJson AutomaticHuntingGlobal AutomaticHunting.json main)
+$avarice = @(Read-DistributionJson Avarice)
+$vote = @(Read-DistributionJson XIVoteck)
+$party = @(Read-DistributionJson xivPartyIcons)
 foreach ($check in @(
     @{ Entries = $noClippy; Id = 'NoClippy'; Minimum = '0.5.0.25' },
     @{ Entries = $reAction; Id = 'ReActionEx'; Minimum = '1.0.1.3' },
@@ -18,39 +33,16 @@ foreach ($check in @(
         throw "Invalid native-hook compatibility build: $($check.Id)."
     }
 }
-$portraitUrl = "https://raw.githubusercontent.com/$owner/XIVPlugins/plugin-repo/build-manifest.json"
-$portrait = @((Invoke-WebRequest -Uri $portraitUrl).Content | ConvertFrom-Json)
 if ($portrait.Count -ne 1 -or $portrait[0].InternalName -cne 'PortraitFixer' -or [int]$portrait[0].DalamudApiLevel -ne 15 -or [version]$portrait[0].AssemblyVersion -lt [version]'1.0.1.8') { throw 'Expected the PortraitFixer compatibility build.' }
-$comboUrl = "https://raw.githubusercontent.com/$owner/Combo/plugin-repo/build-manifest.json"
-$nativeUrl = "https://raw.githubusercontent.com/$owner/NativeChatTabs/plugin-repo/build-manifest.json"
-$guildhestUrl = "https://raw.githubusercontent.com/$owner/GuildhestQueue/plugin-repo/build-manifest.json"
-$buffOffUrl = "https://raw.githubusercontent.com/$owner/RaidBuffOff/plugin-repo/build-manifest.json"
-$bocchiUrl = "https://raw.githubusercontent.com/$owner/BOCCHI/plugin-repo/build-manifest.json"
-$timerUrl = "https://raw.githubusercontent.com/$owner/ComboTimer/plugin-repo/build-manifest.json"
-$qolBarUrl = "https://raw.githubusercontent.com/$owner/QoLBar/plugin-repo/build-manifest.json"
-$avariceUrl = "https://raw.githubusercontent.com/$owner/Avarice/plugin-repo/build-manifest.json"
-$voteUrl = "https://raw.githubusercontent.com/$owner/XIVoteck/plugin-repo/build-manifest.json"
-$huntingUrl = "https://raw.githubusercontent.com/$owner/AutomaticHuntingGlobal/main/AutomaticHunting.json"
-$combo = @((Invoke-WebRequest -Uri $comboUrl).Content | ConvertFrom-Json)
-$native = @((Invoke-WebRequest -Uri $nativeUrl).Content | ConvertFrom-Json)
-$guildhest = @((Invoke-WebRequest -Uri $guildhestUrl).Content | ConvertFrom-Json)
-$buffOff = @((Invoke-WebRequest -Uri $buffOffUrl).Content | ConvertFrom-Json)
-$timer = @((Invoke-WebRequest -Uri $timerUrl).Content | ConvertFrom-Json)
-$qolBar = @((Invoke-WebRequest -Uri $qolBarUrl).Content | ConvertFrom-Json)
 if ($qolBar.Count -ne 1 -or $qolBar[0].InternalName -cne 'WayneQoLBar' -or [int]$qolBar[0].DalamudApiLevel -ne 15 -or [version]$qolBar[0].AssemblyVersion -lt [version]'2.3.3.11') { throw 'Expected the Wayne QoLBar compatibility build.' }
 if ($timer.Count -ne 1 -or $timer[0].InternalName -cne 'WayneComboTimer') { throw 'Expected Combo Timer.' }
-$bocchi = @((Invoke-WebRequest -Uri $bocchiUrl).Content | ConvertFrom-Json)
 if ($bocchi.Count -ne 1 -or $bocchi[0].InternalName -cne 'BOCCHI' -or [int]$bocchi[0].DalamudApiLevel -ne 15) { throw 'Expected the Wayne BOCCHI Global build.' }
-$hunting = @((Invoke-WebRequest -Uri $huntingUrl).Content | ConvertFrom-Json)
 if ($hunting.Count -ne 1 -or $hunting[0].InternalName -ne 'AutomaticHunting') { throw 'Expected AutomaticHunting.' }
 if ($hunting[0].Name -cne 'AutomaticHunting Global' -or [version]$hunting[0].AssemblyVersion -lt [version]'2.4.5.3') { throw 'Expected the Global compatibility build.' }
-& (Join-Path $PSScriptRoot 'Validate-ExternalPlugin.ps1') -Manifest $hunting[0]
 if ($combo.Count -ne 2 -or ((@($combo.InternalName | Sort-Object) -join ',') -ne 'Oracle,XIVComboExpandedest')) { throw 'Expected Combo and Oracle.' }
 if ($native.Count -ne 1 -or $native[0].InternalName -ne 'NativeChatTabs') { throw 'Expected Native Chat Tabs.' }
 if ($guildhest.Count -ne 1 -or $guildhest[0].InternalName -ne 'GuildhestQueue') { throw 'Expected Guildhest Queue.' }
 if ($buffOff.Count -ne 1 -or $buffOff[0].InternalName -ne 'RaidBuffOff') { throw 'Expected Raid Buff Off.' }
-$githubHeaders = @{ Accept = 'application/vnd.github+json'; 'User-Agent' = 'WayneXXDD-DalamudPlugins' }
-if (-not [string]::IsNullOrWhiteSpace($env:GH_TOKEN)) { $githubHeaders.Authorization = "Bearer $env:GH_TOKEN" }
 $bmrRelease = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/BossmodRebornCN/releases/latest" -Headers $githubHeaders
 $bmrVersion = $bmrRelease.tag_name
 if ($bmrRelease.draft -or $bmrRelease.prerelease -or $bmrVersion -notmatch '^\d+\.\d+\.\d+\.\d+$') { throw 'Expected a published version of the BossModReborn fork.' }
@@ -63,18 +55,28 @@ if ($bmrResponse -is [byte[]]) { $bmrResponse = [Text.Encoding]::UTF8.GetString(
 $bmr = $bmrResponse | ConvertFrom-Json
 if ($bmr.InternalName -cne 'BossModReborn' -or $bmr.AssemblyVersion -ne $bmrVersion -or [int]$bmr.DalamudApiLevel -ne 15) { throw 'BossModReborn package identity, version, or API does not match.' }
 if ($bmr.DownloadLinkInstall -cne $bmrPackages[0].browser_download_url -or $bmr.DownloadLinkUpdate -cne $bmrPackages[0].browser_download_url) { throw 'BossModReborn download links do not match its verified release.' }
-$avarice = @((Invoke-WebRequest -Uri $avariceUrl).Content | ConvertFrom-Json)
 if ($avarice.Count -ne 1 -or $avarice[0].InternalName -cne 'Avarice' -or [int]$avarice[0].DalamudApiLevel -ne 15 -or [version]$avarice[0].AssemblyVersion -lt [version]'2.2.0.15') { throw 'Expected the v13-based Avarice Viper fix.' }
-$vote = @((Invoke-WebRequest -Uri $voteUrl).Content | ConvertFrom-Json)
 if ($vote.Count -ne 1 -or $vote[0].InternalName -cne 'WayneXIVoteck' -or [int]$vote[0].DalamudApiLevel -ne 15 -or [version]$vote[0].AssemblyVersion -lt [version]'0.1.2.0') { throw 'Expected the WayneXIVoteck plugin package.' }
-$partyUrl = "https://raw.githubusercontent.com/$owner/xivPartyIcons/plugin-repo/build-manifest.json"
-$party = @(Invoke-RestMethod -Uri $partyUrl | ForEach-Object { $_ })
 if ($party.Count -ne 1 -or $party[0].InternalName -cne 'WaynePartyIcons' -or
     [int]$party[0].DalamudApiLevel -ne 15 -or [version]$party[0].AssemblyVersion -lt [version]'1.2.3.7') {
     throw 'Invalid PartyIcons manifest.'
 }
+$regular = $combo + $native + $guildhest + $buffOff + $hunting + @($bmr) + $timer + $bocchi + $qolBar + $portrait + $vote + $noClippy + $reAction + $dsr + $avarice + $party
+$standalone = @('ZanFocus','PlateStudio','SimpleTweaksPlugin')
+if ($Probe) {
+    # A probe never writes the catalog or downloads a package. All changes require the full job.
+    $extra = @(foreach ($repo in $standalone) { Read-DistributionJson $repo })
+    $snapshot = @(($regular + $extra) | Sort-Object InternalName)
+    $changed = ((ConvertTo-Json -InputObject $snapshot -Depth 30 -Compress) -cne (ConvertTo-Json -InputObject $previous -Depth 30 -Compress))
+    if ($env:GITHUB_OUTPUT) { "changed=$($changed.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT }
+    Write-Output "Manifest probe: $($snapshot.Count) entries, changed=$changed."
+    return
+}
+
+& (Join-Path $PSScriptRoot 'Validate-ExternalPlugin.ps1') -Manifest $hunting[0]
+$packageHashes = @{}
 # Validate the manifest, build report and ZIP from the same distribution commit.
-$standalonePlugins = foreach ($repositoryName in @('ZanFocus','PlateStudio','SimpleTweaksPlugin')) {
+$standalonePlugins = foreach ($repositoryName in $standalone) {
     $name = if ($repositoryName -ceq 'SimpleTweaksPlugin') { 'WayneSimpleTweaks' } else { $repositoryName }
     $ref = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repositoryName/git/ref/heads/plugin-repo" -Headers $githubHeaders
     $revision = $ref.object.sha
@@ -121,9 +123,10 @@ $standalonePlugins = foreach ($repositoryName in @('ZanFocus','PlateStudio','Sim
         try { $dllHash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($stream)) } finally { $stream.Dispose() }
         if ($report.DllSha256 -cne $dllHash) { throw "$name DLL mismatch." }
     } finally { $archive.Dispose() }
+    $packageHashes[$name] = $report.ZipSha256
     $manifest
 }
-$entries = @(@($combo) + @($native) + @($guildhest) + @($buffOff) + @($hunting) + @($bmr) + @($timer) + @($bocchi) + @($qolBar) + @($portrait) + @($vote) + @($noClippy) + @($reAction) + @($dsr) + @($avarice) + @($party) + @($standalonePlugins) | Sort-Object InternalName)
+$entries = @(($regular + $standalonePlugins) | Sort-Object InternalName)
 if ($entries.Count -ne 20 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PlateStudio,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneSimpleTweaks,WayneXIVoteck,XIVComboExpandedest,ZanFocus')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
@@ -168,13 +171,16 @@ foreach ($entry in $entries) {
         }
     }
 }
-$path = Join-Path $env:GITHUB_WORKSPACE 'pluginmaster.json'
-if (Test-Path -LiteralPath $path) {
-    $previous = @(Get-Content -LiteralPath $path -Raw | ConvertFrom-Json)
-    foreach ($entry in $entries) {
-        $old = $previous | Where-Object InternalName -eq $entry.InternalName | Select-Object -First 1
-        if ($old -and [version]$entry.AssemblyVersion -lt [version]$old.AssemblyVersion) { throw "Refusing version downgrade: $($entry.InternalName)." }
+# Do not advertise an updated package until its exact client-facing URL serves the new build.
+foreach ($entry in (Get-IndexChanges $previous $entries)) {
+    if ($entry.InternalName -in @('AutomaticHunting','BossModReborn')) { continue } # Versioned release URLs checked above.
+    if ($entry.InternalName -ceq 'ReActionEx') {
+        $report = Read-DistributionJson ReActionEX validation-report.json
+        if ($report.Plugin -cne 'ReActionEx' -or $report.Version -cne $entry.AssemblyVersion -or
+            $report.ZipSha256 -notmatch '^[a-f0-9]{64}$') { throw 'ReActionEx release report mismatch.' }
+        $packageHashes.ReActionEx = $report.ZipSha256
     }
+    Confirm-PublicPackage $entry $packageHashes[$entry.InternalName]
 }
 [IO.File]::WriteAllText($path,(ConvertTo-Json -InputObject $entries -Depth 30) + [char]10,[Text.UTF8Encoding]::new($false))
 Write-Output ('Validated index: ' + ($entries.InternalName -join ', '))

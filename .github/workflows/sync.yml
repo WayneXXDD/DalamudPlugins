@@ -3,24 +3,48 @@ name: Sync plugin repository index
 on:
   workflow_dispatch:
   schedule:
+    # Keep the hourly audit. Between audits, check metadata only.
     - cron: '17 * * * *'
+    - cron: '7,27,37,47,57 * * * *'
   push:
     branches: [main]
     paths:
       - '.github/workflows/sync.yml'
-      - '.github/scripts/Sync-PluginIndex.ps1'
-      - '.github/scripts/Validate-ExternalPlugin.ps1'
+      - '.github/scripts/*.ps1'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: plugin-index-sync
   cancel-in-progress: false
 
 jobs:
+  probe:
+    if: github.event.schedule == '7,27,37,47,57 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check public manifest changes
+        id: check
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/Sync-PluginIndex.ps1 -Probe
   sync:
+    needs: probe
+    if: >-
+      !cancelled() && github.repository == 'WayneXXDD/DalamudPlugins' && github.ref == 'refs/heads/main' &&
+      (needs.probe.result == 'skipped' || (needs.probe.result == 'success' && needs.probe.outputs.changed == 'true'))
+    permissions:
+      contents: write
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Validate PowerShell scripts
@@ -31,6 +55,7 @@ jobs:
             [void][Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$parseErrors)
             if ($parseErrors) { throw ($parseErrors | Out-String) }
           }
+          & ./.github/scripts/Test-IndexChecks.ps1
       - name: Download and validate plugin index
         env:
           GH_TOKEN: ${{ github.token }}
