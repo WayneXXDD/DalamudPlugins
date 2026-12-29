@@ -313,14 +313,14 @@
       "jobs"
     ],
     "InternalName": "ReActionEx",
-    "AssemblyVersion": "1.0.1.8",
-    "Changelog": "修正鏡頭偏移時的自動選敵角度，支援 Party Marker Panel v7 滑鼠指向技能與射程預覽。既有技能設定與施放順序保留。",
+    "AssemblyVersion": "1.0.1.9",
+    "Changelog": "移除職業面板的技能與射程預覽查詢。保留滑鼠指向施法、既有技能設定及鏡頭偏移時的自動選敵角度修正。",
     "DalamudApiLevel": 15,
     "ApplicableVersion": "any",
     "IsTestingExclusive": false,
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/ReActionEX/plugin-repo/plugins/ReActionEx/latest.zip",
-    "LastUpdate": 1798492504
+    "LastUpdate": 1798515325
   },
   {
     "Author": "WayneXXDD",
