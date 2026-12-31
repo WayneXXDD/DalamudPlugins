@@ -77,7 +77,7 @@
     "InternalName": "BossModReborn",
     "RepoUrl": "https://github.com/WayneXXDD/BossmodRebornCN",
     "Description": "支持斗兽自走棋部分线路",
-    "Changelog": "7.5.6.19 修正 DSR 團滅復活時 P2 騎神被舊物件占用的問題。",
+    "Changelog": "7.5.6.20 修正 DMU P3 三處雷屬性坦傷的施法判定，補上 P5 Forsaken 四次分攤、三次追加全體傷害及狂暴時間軸。保留既有站位與設定。",
     "ApplicableVersion": "any",
     "Tags": [
       "combat",
@@ -102,9 +102,9 @@
       "https://raw.githubusercontent.com/FFXIV-CombatReborn/BossmodReborn/master/Data/image2.png",
       "https://raw.githubusercontent.com/FFXIV-CombatReborn/BossmodReborn/master/Data/image3.png"
     ],
-    "AssemblyVersion": "7.5.6.19",
-    "DownloadLinkInstall": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.19/latest.zip",
-    "DownloadLinkUpdate": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.19/latest.zip"
+    "AssemblyVersion": "7.5.6.20",
+    "DownloadLinkInstall": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.20/latest.zip",
+    "DownloadLinkUpdate": "https://github.com/WayneXXDD/BossmodRebornCN/releases/download/7.5.6.20/latest.zip"
   },
   {
     "Author": "NightmareXIV",
