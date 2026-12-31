@@ -126,6 +126,33 @@
     "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/DSREyeLocator/master/DSREyeLocator/images/icon.png"
   },
   {
+    "Name": "FriendPulse",
+    "InternalName": "FriendPulse",
+    "Author": "WayneXXDD",
+    "AssemblyVersion": "1.0.0.0",
+    "Punchline": "浮動好友動態、上下線提醒與跨服群組追蹤。",
+    "Description": "點浮動按鈕查看最新動態，使用 /friendpulse 或 /fpulse 查看在線好友的職業、所在世界與地區。可選擇彈窗及本機聊天提示。首次讀取靜默。自動更新預設關閉，開啟後會向遊戲查詢好友狀態。副本、PvP、過場、合照與原生好友名單開啟時暫停。",
+    "ApplicableVersion": "any",
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 0,
+    "LoadSync": false,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "Tags": [
+      "friend",
+      "online",
+      "好友",
+      "通知"
+    ],
+    "IsTestingExclusive": false,
+    "Changelog": "首次發布。支援可拖曳的未讀按鈕、動態清單、在線名單、跨服分組、彈窗與本機頻道。",
+    "LastUpdate": 1798742056,
+    "IconUrl": "https://raw.githubusercontent.com/WayneXXDD/FriendPulse/main/images/icon.png",
+    "RepoUrl": "https://github.com/WayneXXDD/FriendPulse",
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/FriendPulse/plugin-repo/plugins/FriendPulse/latest.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/FriendPulse/plugin-repo/plugins/FriendPulse/latest.zip"
+  },
+  {
     "Author": "WayneXXDD",
     "Name": "Guildhest Queue (Wayne, Testing)",
     "InternalName": "GuildhestQueue",
