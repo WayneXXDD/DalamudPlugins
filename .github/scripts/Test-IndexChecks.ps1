@@ -28,6 +28,15 @@ if ($ntChanges.Count -ne 1 -or $ntChanges[0].InternalName -cne 'NexusTranslate' 
     $ntChanges[0].AssemblyVersion -cne $ntNew.AssemblyVersion) { throw 'Missed in-place Nexus Translate update.' }
 if (@(Get-IndexChanges @($v1,$ntNew) @($v1,$ntNew)).Count) { throw 'Repeated Nexus Translate update.' }
 
+# A maintenance update changes only the fourth component. Reordering the
+# catalog must neither mask that update nor allow an older revision back in.
+$ntPatch = $ntNew.PSObject.Copy()
+$ntPatch.AssemblyVersion = '0.3.0.1'
+$changes = @(Get-IndexChanges @($v1,$ntNew) @($ntPatch,$v1))
+if ($changes.Count -ne 1 -or $changes[0].InternalName -cne 'NexusTranslate' -or
+    $changes[0].AssemblyVersion -cne $ntPatch.AssemblyVersion) { throw 'Missed Nexus Translate revision.' }
+Assert-Rejected { Get-IndexChanges @($ntPatch,$v1) @($v1,$ntNew) } 'Refusing version downgrade: NexusTranslate'
+
 # Shadow the network command only within this test script.
 function Invoke-WebRequest($Uri,$OutFile,$TimeoutSec,$MaximumRetryCount,$RetryIntervalSec) {
     if ($Uri -ne 'mock') { throw 'Unexpected network request.' }
