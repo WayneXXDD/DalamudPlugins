@@ -23,7 +23,7 @@ $ntOld = [pscustomobject]@{
 }
 # Cover skipped releases, fourth-component updates, catalog reordering and
 # repeat syncs for every supported upgrade path, with the same latest.zip URL.
-$ntReleases = foreach ($version in '0.2.0.0','0.3.0.0','0.3.0.1','0.3.0.2','0.3.0.3') {
+$ntReleases = foreach ($version in '0.2.0.0','0.3.0.0','0.3.0.1','0.3.0.2','0.3.0.3','0.3.0.4') {
     $release = $ntOld.PSObject.Copy()
     $release.AssemblyVersion = $version
     $release
