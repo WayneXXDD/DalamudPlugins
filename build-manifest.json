@@ -3,9 +3,10 @@
     "Name": "Nexus Translate",
     "InternalName": "NexusTranslate",
     "Author": "WayneXXDD",
-    "AssemblyVersion": "0.2.0.0",
-    "Punchline": "小隊日文翻繁中，中文草稿轉日文。由你確認後送出。",
-    "Description": "輸入 /nxtr 開啟設定。選擇頻道後，右鍵點聊天姓名挑選一句翻譯。在聊天輸入框按 Ctrl+Shift+J 翻成日文，Ctrl+Shift+K 還原。手動翻譯需授權 ChatGPT 方案，選用的整句字典可離線運作。支援地圖黑名單。",
+    "AssemblyVersion": "0.3.0.0",
+    "Punchline": "右鍵選句翻繁中，聊天框中文草稿轉日文。由你確認後送出。",
+    "Description": "輸入 /nxtr 啟用。右鍵點聊天室的玩家姓名，選一句原文翻成繁中。Echo 可調整姓名、原文與譯文顏色。原生聊天框按 Ctrl+Shift+J 翻成日文，Ctrl+Shift+K 還原。支援地圖黑名單。僅手動翻譯，需授權 ChatGPT 方案。",
+    "Changelog": "移除頻道勾選，支援 26 個玩家頻道手動翻譯。改善中文草稿的焦點判斷、快捷鍵及失敗提示。Echo 新增發言者、原文對照、自訂配色和遊戲字型缺字替換。",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "LoadRequiredState": 0,
@@ -19,10 +20,9 @@
       "日本語"
     ],
     "IsTestingExclusive": false,
-    "Changelog": "首次提供遊戲內試用。輸入 /nxtr 啟用。手動翻譯使用個人 ChatGPT 方案，字典整句相符時可離線自動翻譯。",
-    "LastUpdate": 1798875655,
     "RepoUrl": "https://github.com/WayneXXDD/DalamudPlugins/tree/plugin-repo/plugins/NexusTranslate",
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/DalamudPlugins/plugin-repo/plugins/NexusTranslate/latest.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/DalamudPlugins/plugin-repo/plugins/NexusTranslate/latest.zip"
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/DalamudPlugins/plugin-repo/plugins/NexusTranslate/latest.zip",
+    "LastUpdate": 1798888073
   }
 ]
