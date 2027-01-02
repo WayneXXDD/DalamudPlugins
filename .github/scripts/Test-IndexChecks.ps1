@@ -37,6 +37,18 @@ if ($changes.Count -ne 1 -or $changes[0].InternalName -cne 'NexusTranslate' -or
     $changes[0].AssemblyVersion -cne $ntPatch.AssemblyVersion) { throw 'Missed Nexus Translate revision.' }
 Assert-Rejected { Get-IndexChanges @($ntPatch,$v1) @($v1,$ntNew) } 'Refusing version downgrade: NexusTranslate'
 
+# Returning to the old menu is a forward release. A client already on the
+# one-click build must get the chooser again without accepting a downgrade.
+$ntRestore = $ntNew.PSObject.Copy()
+$ntRestore.AssemblyVersion = '0.3.0.2'
+foreach ($installed in @($ntNew, $ntPatch)) {
+    $updates = @(Get-IndexChanges @($installed, $v1) @($ntRestore, $v1))
+    if ($updates.Count -ne 1 -or $updates[0].AssemblyVersion -cne $ntRestore.AssemblyVersion) {
+        throw 'Missed Nexus Translate restoration build.'
+    }
+}
+Assert-Rejected { Get-IndexChanges @($ntRestore) @($ntPatch) } 'Refusing version downgrade: NexusTranslate'
+
 # Shadow the network command only within this test script.
 function Invoke-WebRequest($Uri,$OutFile,$TimeoutSec,$MaximumRetryCount,$RetryIntervalSec) {
     if ($Uri -ne 'mock') { throw 'Unexpected network request.' }
