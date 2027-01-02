@@ -62,7 +62,7 @@ if ($party.Count -ne 1 -or $party[0].InternalName -cne 'WaynePartyIcons' -or
     throw 'Invalid PartyIcons manifest.'
 }
 $regular = $combo + $native + $guildhest + $buffOff + $hunting + @($bmr) + $timer + $bocchi + $qolBar + $portrait + $vote + $noClippy + $reAction + $dsr + $avarice + $party
-$standalone = @('ZanFocus','PlateStudio','FriendPulse','SimpleTweaksPlugin')
+$standalone = @('ZanFocus','PlateStudio','FriendPulse','SimpleTweaksPlugin','DalamudPlugins')
 if ($Probe) {
     # A probe never writes the catalog or downloads a package. All changes require the full job.
     $extra = @(foreach ($repo in $standalone) { Read-DistributionJson $repo })
@@ -77,7 +77,11 @@ if ($Probe) {
 $packageHashes = @{}
 # Validate the manifest, build report and ZIP from the same distribution commit.
 $standalonePlugins = foreach ($repositoryName in $standalone) {
-    $name = if ($repositoryName -ceq 'SimpleTweaksPlugin') { 'WayneSimpleTweaks' } else { $repositoryName }
+    $name = switch -CaseSensitive ($repositoryName) {
+        'SimpleTweaksPlugin' { 'WayneSimpleTweaks' }
+        'DalamudPlugins' { 'NexusTranslate' }
+        default { $repositoryName }
+    }
     $ref = Invoke-RestMethod -Uri "https://api.github.com/repos/$owner/$repositoryName/git/ref/heads/plugin-repo" -Headers $githubHeaders
     $revision = $ref.object.sha
     if ($revision -cnotmatch '^[0-9a-f]{40}$') { throw "Cannot resolve $name release." }
@@ -113,6 +117,17 @@ $standalonePlugins = foreach ($repositoryName in $standalone) {
                 'WayneSimpleTweaks.dll'
                 'WayneSimpleTweaks.json'
             ) -join ','
+        } elseif ($name -ceq 'NexusTranslate') {
+            @(
+                'Microsoft.IdentityModel.Abstractions.dll'
+                'Microsoft.IdentityModel.JsonWebTokens.dll'
+                'Microsoft.IdentityModel.Logging.dll'
+                'Microsoft.IdentityModel.Tokens.dll'
+                'NexusTranslate.deps.json'
+                'NexusTranslate.dll'
+                'NexusTranslate.json'
+                'System.Security.Cryptography.ProtectedData.dll'
+            ) -join ','
         } else { "$name.dll,$name.json" }
         if (($archive.Entries.FullName | Sort-Object) -join ',' -cne $expectedFiles -or
             $archive.GetEntry("$name.dll").Length -le 0) { throw "Invalid $name package." }
@@ -127,7 +142,7 @@ $standalonePlugins = foreach ($repositoryName in $standalone) {
     $manifest
 }
 $entries = @(($regular + $standalonePlugins) | Sort-Object InternalName)
-if ($entries.Count -ne 21 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,FriendPulse,GuildhestQueue,NativeChatTabs,NoClippy,Oracle,PlateStudio,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneSimpleTweaks,WayneXIVoteck,XIVComboExpandedest,ZanFocus')) { throw 'Plugin index is incomplete or duplicated.' }
+if ($entries.Count -ne 22 -or ((@($entries.InternalName | Sort-Object) -join ',') -ne 'AutomaticHunting,Avarice,BOCCHI,BossModReborn,DSREyeLocator,FriendPulse,GuildhestQueue,NativeChatTabs,NexusTranslate,NoClippy,Oracle,PlateStudio,PortraitFixer,RaidBuffOff,ReActionEx,WayneComboTimer,WaynePartyIcons,WayneQoLBar,WayneSimpleTweaks,WayneXIVoteck,XIVComboExpandedest,ZanFocus')) { throw 'Plugin index is incomplete or duplicated.' }
 foreach ($entry in $entries) {
     if ([version]$entry.AssemblyVersion -le [version]'0.0.0.0' -or [int]$entry.DalamudApiLevel -le 0) { throw 'Invalid version or API level.' }
     if ($entry.InternalName -eq 'AutomaticHunting') { continue } # Verified against the Global build release and ZIP above.
@@ -144,6 +159,7 @@ foreach ($entry in $entries) {
         'WayneSimpleTweaks' { 'SimpleTweaksPlugin' }
         'PortraitFixer' { 'XIVPlugins' }
         'FriendPulse' { 'FriendPulse' }
+        'NexusTranslate' { 'DalamudPlugins' }
         'PlateStudio' { 'PlateStudio' }
         'ZanFocus' { 'ZanFocus' }
         'NoClippy' { 'NoClippy' }
@@ -157,7 +173,7 @@ foreach ($entry in $entries) {
         $expected = "https://raw.githubusercontent.com/$owner/XIVoteck/plugin-repo/plugins/WayneXIVoteck/$([version]$entry.AssemblyVersion).zip"
     }
     $downloadKeys = @('DownloadLinkInstall','DownloadLinkUpdate')
-    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','WayneSimpleTweaks','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio','FriendPulse')) { $downloadKeys += 'DownloadLinkTesting' }
+    if ($entry.InternalName -notin @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','WayneSimpleTweaks','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio','FriendPulse','NexusTranslate')) { $downloadKeys += 'DownloadLinkTesting' }
     foreach ($key in $downloadKeys) {
         if ($entry.$key -ne $expected) { throw "Unexpected download URL for $($entry.InternalName)." }
     }
@@ -165,7 +181,7 @@ foreach ($entry in $entries) {
         if (-not $entry.IsTestingExclusive -or [int]$entry.TestingDalamudApiLevel -ne [int]$entry.DalamudApiLevel -or
             [version]$entry.TestingAssemblyVersion -ne [version]$entry.AssemblyVersion) { throw "Testing metadata is invalid for $($entry.InternalName)." }
     }
-    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','WayneSimpleTweaks','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio','FriendPulse')) {
+    if ($entry.InternalName -in @('RaidBuffOff','WayneComboTimer','BOCCHI','WayneQoLBar','WayneSimpleTweaks','PortraitFixer','WayneXIVoteck','NoClippy','ReActionEx','DSREyeLocator','Avarice','WaynePartyIcons','ZanFocus','PlateStudio','FriendPulse','NexusTranslate')) {
         if ($entry.IsTestingExclusive -or $entry.Name -match 'Testing' -or
             @($entry.PSObject.Properties.Name | Where-Object { $_ -in @('TestingAssemblyVersion','TestingDalamudApiLevel','DownloadLinkTesting') }).Count -ne 0) {
             throw "$($entry.InternalName) must use stable-channel metadata."
