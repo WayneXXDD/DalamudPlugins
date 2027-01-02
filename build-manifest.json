@@ -3,10 +3,10 @@
     "Name": "Nexus Translate",
     "InternalName": "NexusTranslate",
     "Author": "WayneXXDD",
-    "AssemblyVersion": "0.3.0.1",
+    "AssemblyVersion": "0.3.0.2",
     "Punchline": "右鍵選句翻繁中，聊天框中文草稿轉日文。由你確認後送出。",
-    "Description": "輸入 /nxtr 啟用。右鍵點該句的玩家姓名，選「翻譯這句」翻成繁中。Echo 可調整姓名、原文與譯文顏色。原生聊天框按 Ctrl+Shift+J 翻成日文，Ctrl+Shift+K 還原。支援地圖黑名單。僅手動翻譯，需授權 ChatGPT 方案。",
-    "Changelog": "修正聊天框未設字數上限時誤擋中文草稿。右鍵直接翻譯該句，移除多句子選單。改善 Echo 缺字替代，移除字碼提示。",
+    "Description": "輸入 /nxtr 啟用。右鍵點聊天室的玩家姓名，從最近 6 句選一句翻成繁中。Echo 可調整姓名、原文與譯文顏色。原生聊天框按 Ctrl+Shift+J 翻成日文，Ctrl+Shift+K 還原。支援地圖黑名單。僅手動翻譯，需授權 ChatGPT 方案。",
+    "Changelog": "恢復右鍵選句選單，移除可能導致「無法定位」的行位置判定。保留聊天框草稿長度與 Echo 缺字修正。",
     "ApplicableVersion": "any",
     "DalamudApiLevel": 15,
     "LoadRequiredState": 0,
@@ -23,6 +23,6 @@
     "RepoUrl": "https://github.com/WayneXXDD/DalamudPlugins/tree/plugin-repo/plugins/NexusTranslate",
     "DownloadLinkInstall": "https://raw.githubusercontent.com/WayneXXDD/DalamudPlugins/plugin-repo/plugins/NexusTranslate/latest.zip",
     "DownloadLinkUpdate": "https://raw.githubusercontent.com/WayneXXDD/DalamudPlugins/plugin-repo/plugins/NexusTranslate/latest.zip",
-    "LastUpdate": 1798894262
+    "LastUpdate": 1798898879
   }
 ]
