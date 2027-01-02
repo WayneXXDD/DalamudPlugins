@@ -15,6 +15,19 @@ if (@(Get-IndexChanges @($v1) @($v1)).Count -ne 0) { throw 'Unexpected change.' 
 if ((Get-IndexChanges @($v1) @($v2)).AssemblyVersion -cne '1.0.0.2') { throw 'Missed update.' }
 Assert-Rejected { Get-IndexChanges @($v2) @($v1) } 'Refusing version downgrade'
 
+# Nexus Translate keeps the same public URL between releases. In a mixed catalog,
+# only the new version should be validated and a repeat sync must be a no-op.
+$ntOld = [pscustomobject]@{
+    InternalName='NexusTranslate'; AssemblyVersion='0.2.0.0'; DalamudApiLevel=15
+    DownloadLinkUpdate='https://raw.githubusercontent.com/WayneXXDD/DalamudPlugins/plugin-repo/plugins/NexusTranslate/latest.zip'
+}
+$ntNew = $ntOld.PSObject.Copy()
+$ntNew.AssemblyVersion = '0.3.0.0'
+$ntChanges = @(Get-IndexChanges @($v1,$ntOld) @($v1,$ntNew))
+if ($ntChanges.Count -ne 1 -or $ntChanges[0].InternalName -cne 'NexusTranslate' -or
+    $ntChanges[0].AssemblyVersion -cne $ntNew.AssemblyVersion) { throw 'Missed in-place Nexus Translate update.' }
+if (@(Get-IndexChanges @($v1,$ntNew) @($v1,$ntNew)).Count) { throw 'Repeated Nexus Translate update.' }
+
 # Shadow the network command only within this test script.
 function Invoke-WebRequest($Uri,$OutFile,$TimeoutSec,$MaximumRetryCount,$RetryIntervalSec) {
     if ($Uri -ne 'mock') { throw 'Unexpected network request.' }
